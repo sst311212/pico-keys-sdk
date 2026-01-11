@@ -106,6 +106,9 @@ static inline uint32_t urgb_ordered_u32(uint8_t first, uint8_t second, uint8_t t
 }
 
 static inline uint32_t urgb_u32(uint8_t r, uint8_t g, uint8_t b) {
+    if (phy_data.led_driver & PHY_LED_DRIVER_SWAP) {
+        return urgb_ordered_u32(r, g, b);
+    }
     uint8_t order = phy_data.led_order_present ? phy_data.led_order : PHY_LED_ORDER_GRB;
     switch (order) {
         case PHY_LED_ORDER_RBG:
