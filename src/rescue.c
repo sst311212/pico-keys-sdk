@@ -343,7 +343,7 @@ static int cmd_write(void) {
 
     uint8_t p1 = P1(apdu), p2 = P2(apdu);
 
-    if (p1 == 0x1) { // PHY
+    if (p1 == 0x1 && p2 != 0xff) { // PHY
         if (!rescue_require_user_presence()) {
             return SW_CONDITIONS_NOT_SATISFIED();
         }
@@ -354,6 +354,18 @@ static int cmd_write(void) {
                 return SW_EXEC_ERROR();
             }
         }
+#endif
+    }
+    else if (p1 == 0x1 && p2 == 0xff) { // PHY Reset
+        if (!rescue_require_user_presence()) {
+            return SW_CONDITIONS_NOT_SATISFIED();
+        }
+#ifndef ENABLE_EMULATION
+        memset(&phy_data, 0, sizeof(phy_data_t));
+        if (phy_save() != PICOKEYS_OK) {
+            return SW_EXEC_ERROR();
+        }
+        phy_load();
 #endif
     }
     else if (p1 == 0x2) { // SET TIME
